@@ -35,22 +35,43 @@ false-positive rate is 0.157, and 132 of the 812 complexes cross it against 128 
 if none of them bound. The screen-wide count carries no signal — only the concentration
 of hits inside a single peptide × allele group does.
 
-## Validation panel
+## Validation panels
 
-`validation_panel/` and `validation_plan_PMP2_81-95_DRB1-1101.docx` cover the one target
-that survived multiple-testing correction: PMP2 (P2) 81–95 `TKSIVTLQRGSLNQV` on
-HLA-DRB1*11:01, flagged for 18 of 30 modelled TCRs (BH q = 2 × 10⁻⁶).
+**Start with [`validation_panel/PANEL_OPTIONS.md`](validation_panel/PANEL_OPTIONS.md)**,
+which compares the four built panels, their cost drivers and their expected yield.
 
-- `thimble_in.tsv` / `thimble_out.tsv` — Thimble (Stitchr) input and full-length TRA/TRB
-  constructs for 21 TCRs: 18 predicted binders, 2 matched predicted non-binders from the
-  same peptide, allele and donors, and MS2-3C8 (PDB 3O6F) as a published autoreactive
-  positive control.
-- `construct_table.csv` — per-construct variable domains, lengths and prediction scores.
-- `p2_group_all30.csv` — all 30 TCRs modelled on the target, flagged and unflagged.
+A TCR construct is reusable across peptide × MHC, so constructs = distinct TCRs while
+assay wells = TCR × pMHC. Cost is driven by APC lines and peptide syntheses. 131 of the
+132 flagged wells are DRB1-restricted.
 
-The plan sets out the caveats in full. In short: the 18 TCRs are neighbours of only 8
-reference clones so they are not independent observations, every one is a singleton with
-no clonal expansion, 17 of 18 come from two donors, and both the HLA restriction and the
+| Panel | Purpose | Binder wells | Constructs | Peptides | APC lines |
+|---|---|---|---|---|---|
+| `binder_panel_N3/` | discovery | 71 | 49 + control | 9 | 3 |
+| `binder_panel_N17/` | discovery, everything flagged | 132 | 95 + control | 26 | 17 |
+| `expanded_panel_K4/` | calibration | 47 (+105 non-binders) | 68 + control | 4 | 2 |
+| `expanded_panel_K8/` | calibration | 67 (+161 non-binders) | 110 + control | 6 | 5 |
+
+The binder panels spend no construct on a predicted non-binder; the calibration panels
+keep them, which is what makes precision and false-positive rate measurable.
+
+Every panel includes MS2-3C8 (PDB 3O6F), a DR4-restricted autoreactive positive control,
+meaningful only where DRB1\*04:01 is among the APC lines. All constructs link into a
+single TRB-P2A-TRA ORF of 1,791–1,857 bp in the existing VectorBuilder cassette.
+
+Regenerate any tier with `python -I validation_panel/build_binder_panel.py <N_APC_LINES>`
+or `python -I validation_panel/build_expanded_panel.py <K_GROUPS>`.
+
+### Superseded
+
+`validation_plan_PMP2_81-95_DRB1-1101.docx` and the loose files at the top of
+`validation_panel/` describe the original single-target design: 20 constructs, one peptide
+(PMP2 81–95 `TKSIVTLQRGSLNQV`) on one MHC (HLA-DRB1\*11:01). That target is still the only
+group surviving Benjamini-Hochberg correction (18 of 30 TCRs, q = 2 × 10⁻⁶), and the
+document's assay design, controls and caveats all still apply. It was replaced because the
+panel was too narrow: power 0.63 to show the score works at all, and two negative controls,
+which cannot measure a false-positive rate. The caveats are worth reading in full — the
+TCRs are neighbours of only 8 reference clones so they are not independent observations,
+every one is a singleton with no clonal expansion, and both the HLA restriction and the
 peptide–MHC binding are predicted rather than measured.
 
 ## Environment
